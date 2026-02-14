@@ -1,38 +1,86 @@
 # Overview
 
-TBD: Add your project overview, including goals and motivation. Include at least one block diagram showing all hardware components and interactions.
+My final project is a smart door system. It leverages the BeagleBone Black running a custom Embedded Linux OS. The system consists of 3 pieces of hardware - a servo to open/close the "door", a magnetic switch to detect if the door is opened or closed, and a numpad which is used to enter the pin code required to make the "door" open.
+
+Here is a rough schematic I drew up using kicad. The schematic shows a pocketbeagle as the MCU since I was unable find a diagram for the BeagleBone Black. However, it shows the basic idea of how things are expected to be connected. Pin numbers in this schematic do not correlate to the actual pins to be used on the BeagleBone. However, the functionality of those pins does. The magnetic switch and keypad will connect to the GPIO pins, while the servo will connect to a PWM pin. The keypad pins will be pulled up through the BeagleBones built in resistors (in software), while the contactor will be pulled up physically through a 10k ohm resistor.
+
+<img width="1280" height="900" alt="image" src="https://github.com/user-attachments/assets/eb7268ba-fea1-4e07-8ca9-ddc62d7bd371" />
+
+
+Below is also a basic flowchart of how things might work
+
+```mermaid
+---
+title: Expected System Flowchart
+---
+graph TD
+    %% System Initialization
+    Start((Power On)) --> Init[System Initialization]
+    Init --> HW[Configure PWM, GPIO & Keypad]
+    HW --> Ready[Wait for Event]
+
+    %% Event Loop
+    Ready --> Keypress{Key Pressed?}
+    Ready --> DoorChange{Door State Change?}
+
+    %% Keypad Logic
+    Keypress --> KeyType{Is Key #?}
+    KeyType -- No --> AddBuffer[Append to Code Buffer]
+    AddBuffer --> Ready
+    KeyType -- Yes --> Verify{Matches Secret Code?}
+
+    %% Verification & Actuation
+    Verify -- No --> Error[Signal Error / Reset Buffer]
+    Error --> Ready
+    Verify -- Yes --> ReedCheck{Is Door Closed?}
+    ReedCheck -- No --> Alert[Notify: Door Already Open]
+    Alert --> Ready
+    ReedCheck -- Yes --> Unlock[Actuate Servo: UNLOCK]
+    Unlock --> Timer[Wait X Seconds]
+    Timer --> Lock[Actuate Servo: LOCK]
+    Lock --> Reset[Reset Code Buffer]
+    Reset --> Ready
+
+    %% Security Monitoring
+    DoorChange --> Log[Log Event / Update Status]
+    Log --> Ready
+
+	style Ready fill:#bbf,stroke:#333,stroke-width:2px,color:#000000
+	style Error fill:#fbb,stroke:#333,stroke-width:2px,color:#000000
+	style Unlock fill:#bfb,stroke:#333,stroke-width:2px,color:#000000
+	style Start fill:#f9f,stroke:#333,stroke-width:2px,color:#000000
+```
 
 # Target Build System
 
-TBD: Mention whether you plan to use buildroot or Yocto.
+I am planning to use BuildRoot to generate an appropriate image that targets the BeagleBone Black.
 
 # Hardware Platform
 
-TBD: Mention hardware platform you plan to use. Include additional detail about how you plan to support with your build platform, including links to relevant documentation, if not in the list of currently [Supported Hardware](https://github.com/cu-ecen-aeld/aesd-assignments/wiki/
-
-# Supported-Hardware-Platforms).
-
-TBD: Mention the number and type of boards you would like to borrow from the department for your project or if you plan to source the hardware yourself.
+1x BeagleBone Black
+1x Adafruit 3x4 membrane keypad
+1x SG09 micro servo
+1x Adafruit Magnetic contact switch
 
 # Open Source Projects Used
 
-TBD: Mention any open source project content you intend to use with the project, beyond the base platform buildroot/yocto packages already used in assignments.
 
 # Previously Discussed Content
 
-TBD: Mention any content covered in previous assignments, lectures, or book sections you plan to use with the project as a basis. For instance, if you plan to use the aesdsocket or aesdchar componets either partially or completely.
+I plan to use epoll and read/write operations to get/set data to the components. Additionally, I plan to use a similar service start up pattern as aesd socket server to configure my service on buildroot.
 
 # New Content
 
-TBD: Mention the new content you plan to cover with your assignment, separating between items we've discussed in class already but not included in previous assignments and items we have not yet discussed in class.
+I will have to learn how to interact with GPIO and how to configure the pins to have certain functionality through either sysfs or an available GPIO library.
+
+In the course, we discussed but never implemented epoll, so I will be using that.
 
 # Shared Material
 
-TBD: Detail any portion of the project leveraged from other coursework or using [components from previous semesters](https://github.com/cu-ecen-5013/buildroot-assignments-base/wiki) by yourself or others.
 
 # Source Code Organization
 
-TBD: Modify the content below:
+TODO: Modify the content below:
 
 Buildroot or Yocto Repository will be hosted at [TBD]
 
@@ -42,12 +90,12 @@ We request X additional repositories for application Y and Z.
 
 # Group Overview
 
-TBD: Fill in this section for group projects, delete it for individual projects
+This project will be completed individually
 
 ## Team project members:
 
-TBD: list members. List high level role in the project for each member
+Kevin Diaz
 
 # Schedule Page
 
-TBD: Include link to shared schedule wiki page below.
+[Sprint Board](https://github.com/users/kevrocks67/projects/4)
