@@ -82,11 +82,9 @@ In the course, we discussed but never implemented epoll, so I will be using that
 
 TODO: Modify the content below:
 
-Buildroot or Yocto Repository will be hosted at [TBD]
+Buildroot Repository will be hosted at [https://github.com/cu-ecen-aeld/final-project-kevrocks67]
 
-ApplicationX code will be hosted in in a repository at [TBD]
-
-We request X additional repositories for application Y and Z.
+Application code will be hosted in a repository at [https://github.com/kevrocks67/final-project-assignment-aesd-kevrocks67]
 
 # Group Overview
 
