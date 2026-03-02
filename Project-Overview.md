@@ -7,6 +7,18 @@ Here is a rough schematic I drew up using kicad. The schematic shows a pocketbea
 <img width="1280" height="900" alt="image" src="https://github.com/user-attachments/assets/eb7268ba-fea1-4e07-8ca9-ddc62d7bd371" />
 
 
+Component | Header Pin | Function | Mode | Logic/Notes
+-- | -- | -- | -- | --
+Servo PWM | P9_14 | ehrpwm1a | MUX_MODE6 | Output to Signal Wire
+Door Sensor | P9_12 | gpio1_28 | MUX_MODE7 | Active Low, 20ms Debounce
+Keypad Row 0 | P8_11 | gpio1_13 | MUX_MODE7 | Input Pull-up
+Keypad Row 1 | P8_12 | gpio1_12 | MUX_MODE7 | Input Pull-up
+Keypad Row 2 | P8_15 | gpio1_15 | MUX_MODE7 | Input Pull-up
+Keypad Row 3 | P8_16 | gpio1_14 | MUX_MODE7 | Input Pull-up
+Keypad Col 0 | P9_23 | gpio1_17 | MUX_MODE7 | Output
+Keypad Col 1 | P9_25 | gpio3_21 | MUX_MODE7 | Output
+Keypad Col 2 | P9_27 | gpio3_19 | MUX_MODE7 | Output
+
 Below is also a basic flowchart of how things might work
 
 ```mermaid
@@ -50,6 +62,17 @@ graph TD
 	style Unlock fill:#bfb,stroke:#333,stroke-width:2px,color:#000000
 	style Start fill:#f9f,stroke:#333,stroke-width:2px,color:#000000
 ```
+
+To enable this hardware, the am335x-boneblack.dts was modified to disable the HDMI framer and define the new input/output nodes.
+Key Snippets
+
+    HDMI Disable: Removed #include "am335x-boneblack-hdmi.dtsi" and set nxp_hdmi_bonelt_pins to status = "disabled".
+
+    Keypad Node: Uses the gpio-matrix-keypad compatible driver with a custom linux,keymap.
+
+    Door Sensor: Configured as a gpio-keys device on gpio1 28 with linux,code = <256> (mapped to BTN_0).
+
+    PWM Node: &ehrpwm1 enabled and linked to servo_pwm_pins.
 
 # Target Build System
 
