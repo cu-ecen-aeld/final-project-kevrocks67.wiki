@@ -90,14 +90,14 @@ stateDiagram-v2
     [*] --> LOCKED
 
     %% LOCKED Transitions
-    LOCKED --> UNLOCKED : [Code Match & Door Closed] / Actuate Unlock
+    LOCKED --> UNLOCKED : [Code Match & Door Closed]
     LOCKED --> LOCKED : [Code Match & Door Open] / Notify "Close Door"
     LOCKED --> LOCKED : [Code Wrong & Attempts < Max] / Inc Counter
-    LOCKED --> ALARM : [Code Wrong & Attempts >= Max] / Trigger Alarm
-    LOCKED --> ALARM : Door Opens [Forced] / Trigger Alarm
+    LOCKED --> ALARM : [Code Wrong & Attempts >= Max]
+    LOCKED --> ALARM : Door Opens [Forced] 
 
     %% UNLOCKED Transitions
-    UNLOCKED --> LOCKED : Timer Expired [Door Closed] / Actuate Lock
+    UNLOCKED --> LOCKED : Timer Expired [Door Closed]
     UNLOCKED --> UNLOCKED : Timer Expired [Door Open] / Restart Timer
 
     %% ALARM Transitions
