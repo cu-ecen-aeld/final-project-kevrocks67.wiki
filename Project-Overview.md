@@ -83,9 +83,9 @@ title: Mealy State Machine
 stateDiagram-v2
     direction LR
 
-    state "LOCKED\n(PWM 90)" as LOCKED
-    state "UNLOCKED\n(PWM 0)" as UNLOCKED
-    state "ALARM\n(Siren ON)" as ALARM
+    state "LOCKED (PWM 90)" as LOCKED
+    state "UNLOCKED (PWM 0)" as UNLOCKED
+    state "ALARM (LED flashes?)" as ALARM
 
     [*] --> LOCKED
 
