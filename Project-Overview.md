@@ -85,19 +85,23 @@ stateDiagram-v2
 
     state "LOCKED (PWM 90)" as LOCKED
     state "UNLOCKED (PWM 0)" as UNLOCKED
-    state "ALARM (LED flashes?)" as ALARM
+    state "ALARM (Siren/LED)" as ALARM
 
     [*] --> LOCKED
 
-    LOCKED --> UNLOCKED : PIN_OK_DOOR_CLOSED
-    LOCKED --> LOCKED : PIN_OK_DOOR_OPEN
-    LOCKED --> LOCKED : PIN_WRONG
-    LOCKED --> ALARM : DOOR_FORCED
+    %% LOCKED Transitions
+    LOCKED --> UNLOCKED : [Code Match & Door Closed] / Actuate Unlock
+    LOCKED --> LOCKED : [Code Match & Door Open] / Notify "Close Door"
+    LOCKED --> LOCKED : [Code Wrong & Attempts < Max] / Inc Counter
+    LOCKED --> ALARM : [Code Wrong & Attempts >= Max] / Trigger Alarm
+    LOCKED --> ALARM : Door Opens [Forced] / Trigger Alarm
 
-    UNLOCKED --> LOCKED : TIMEOUT_DOOR_CLOSED
-    UNLOCKED --> UNLOCKED : TIMEOUT_DOOR_OPEN
-    
-    ALARM --> LOCKED : PIN_OK_RESET
+    %% UNLOCKED Transitions
+    UNLOCKED --> LOCKED : Timer Expired [Door Closed] / Actuate Lock
+    UNLOCKED --> UNLOCKED : Timer Expired [Door Open] / Restart Timer
+
+    %% ALARM Transitions
+    ALARM --> LOCKED : [Code Match] / Silence & Reset Attempts
 ```
 
 Table: State Transition Table
@@ -105,12 +109,12 @@ Current State | Event | Condition | Action | Next State
 -- | -- | -- | -- | --
 LOCKED | # (Submit) | Code Match AND Door Closed | Actuate Servo (Unlock) | UNLOCKED
 LOCKED | # (Submit) | Code Match AND Door Open | Notify: "Close door to lock" | LOCKED
+LOCKED | # (Submit) | Code Mismatch AND Attempts $\le$ Max | Increment Attempt Counter | LOCKED
+LOCKED | # (Submit) | Code Mismatch AND Attempts $\ge$ Max | TRIGGER ALARM | ALARM
 LOCKED | Door Opens | None | TRIGGER ALARM | ALARM
 UNLOCKED | Timer Expired | Door Closed | Actuate Servo (Lock) | LOCKED
-UNLOCKED | Timer Expired | Door Open | Wait (Retry Timer) | UNLOCKED
-ALARM | # (Submit) | Code Match | Silence Alarm | LOCKED
-
-
+UNLOCKED | Timer Expired | Door Open | Restart Timer (Wait) | UNLOCKED
+ALARM | # (Submit) | Code Match | Silence Alarm & Reset Attempts | LOCKED
 
 # Target Build System
 
