@@ -83,38 +83,65 @@ title: Mealy State Machine
 stateDiagram-v2
     direction LR
 
-    state "LOCKED (PWM 90)" as LOCKED
-    state "UNLOCKED (PWM 0)" as UNLOCKED
-    state "ALARM (Siren/LED)" as ALARM
+    state "LOCKED" as LOCKED
+    state "UNLOCKED" as UNLOCKED
+    state "ALARM" as ALARM
 
     [*] --> LOCKED
 
     %% LOCKED Transitions
-    LOCKED --> UNLOCKED : [Code Match & Door Closed]
-    LOCKED --> LOCKED : [Code Match & Door Open] / Notify "Close Door"
-    LOCKED --> LOCKED : [Code Wrong & Attempts < Max] / Inc Counter
-    LOCKED --> ALARM : [Code Wrong & Attempts >= Max]
-    LOCKED --> ALARM : Door Opens [Forced] 
+    LOCKED --> UNLOCKED : PIN_VALID [Door Closed] / Unlock
+    LOCKED --> LOCKED : PIN_VALID [Door Open] / Notify
+    LOCKED --> LOCKED : PIN_INVALID [Attempts < Max] / Inc
+    LOCKED --> ALARM : PIN_INVALID [Attempts >= Max] / Trigger
+    LOCKED --> ALARM : DOOR_OPEN [Forced] / Trigger
+    LOCKED --> LOCKED : PIN_CANCEL / Reset Buffer
+    LOCKED --> LOCKED : DOOR_CLOSED / Ignore
+    LOCKED --> LOCKED : TIMEOUT / Ignore
 
     %% UNLOCKED Transitions
-    UNLOCKED --> LOCKED : Timer Expired [Door Closed]
-    UNLOCKED --> UNLOCKED : Timer Expired [Door Open] / Restart Timer
+    UNLOCKED --> LOCKED : DOOR_CLOSED / Lock
+    UNLOCKED --> LOCKED : TIMEOUT [Door Closed] / Lock
+    UNLOCKED --> UNLOCKED : TIMEOUT [Door Open] / Retry Timer
+    UNLOCKED --> UNLOCKED : PIN_VALID / Ignore
+    UNLOCKED --> UNLOCKED : PIN_INVALID / Ignore
+    UNLOCKED --> UNLOCKED : PIN_CANCEL / Reset Buffer
+    UNLOCKED --> UNLOCKED : DOOR_OPEN / Ignore
 
     %% ALARM Transitions
-    ALARM --> LOCKED : [Code Match] / Silence & Reset Attempts
+    ALARM --> LOCKED : PIN_VALID / Silence & Reset
+    ALARM --> ALARM : PIN_INVALID / Ignore
+    ALARM --> ALARM : PIN_CANCEL / Reset Buffer
+    ALARM --> ALARM : DOOR_OPEN / Ignore
+    ALARM --> ALARM : DOOR_CLOSED / Ignore
+    ALARM --> ALARM : TIMEOUT / Ignore
 ```
 
 Table: State Transition Table
 Current State | Event | Condition | Action | Next State
 -- | -- | -- | -- | --
-LOCKED | # (Submit) | Code Match AND Door Closed | Actuate Servo (Unlock) | UNLOCKED
-LOCKED | # (Submit) | Code Match AND Door Open | Notify: "Close door to lock" | LOCKED
-LOCKED | # (Submit) | Code Mismatch AND Attempts $\le$ Max | Increment Attempt Counter | LOCKED
-LOCKED | # (Submit) | Code Mismatch AND Attempts $\ge$ Max | TRIGGER ALARM | ALARM
-LOCKED | Door Opens | None | TRIGGER ALARM | ALARM
-UNLOCKED | Timer Expired | Door Closed | Actuate Servo (Lock) | LOCKED
-UNLOCKED | Timer Expired | Door Open | Restart Timer (Wait) | UNLOCKED
-ALARM | # (Submit) | Code Match | Silence Alarm & Reset Attempts | LOCKED
+LOCKED | PIN_VALID | Door Closed | Actuate Servo (Unlock) | UNLOCKED
+LOCKED | PIN_VALID | Door Open | Notify: "Close door" | LOCKED
+LOCKED | PIN_INVALID | Attempts < Max | Increment Attempts | LOCKED
+LOCKED | PIN_INVALID | Attempts $\ge$ Max | TRIGGER ALARM | ALARM
+LOCKED | PIN_CANCEL | None | Reset PIN Buffer | LOCKED
+LOCKED | DOOR_OPEN | None | TRIGGER ALARM | ALARM
+LOCKED | DOOR_CLOSED | None | None (Ignore) | LOCKED
+LOCKED | TIMEOUT | None | None (Ignore) | LOCKED
+UNLOCKED | PIN_VALID | None | None (Already Open) | UNLOCKED
+UNLOCKED | PIN_INVALID | None | None (Ignore) | UNLOCKED
+UNLOCKED | PIN_CANCEL | None | Reset PIN Buffer | UNLOCKED
+UNLOCKED | DOOR_OPEN | None | None (Expected) | UNLOCKED
+UNLOCKED | DOOR_CLOSED | None | Actuate Servo (Lock) | LOCKED
+UNLOCKED | TIMEOUT | Door Closed | Actuate Servo (Lock) | LOCKED
+UNLOCKED | TIMEOUT | Door Open | Restart Timer (Wait) | UNLOCKED
+ALARM | PIN_VALID | None | Silence Alarm & Reset | LOCKED
+ALARM | PIN_INVALID | None | None (Keep Alarm On) | ALARM
+ALARM | PIN_CANCEL | None | Reset PIN Buffer | ALARM
+ALARM | DOOR_OPEN | None | None (Already Alarm) | ALARM
+ALARM | DOOR_CLOSED | None | None (Keep Alarm On) | ALARM
+ALARM | TIMEOUT | None | None (Ignore) | ALARM
+
 
 # Target Build System
 
