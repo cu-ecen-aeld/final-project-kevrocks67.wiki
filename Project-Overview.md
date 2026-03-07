@@ -74,6 +74,44 @@ Key Snippets
 
     PWM Node: &ehrpwm1 enabled and linked to servo_pwm_pins.
 
+## State Machine
+
+```mermaid
+---
+title: Mealy State Machine
+---
+stateDiagram-v2
+    direction LR
+
+    state "LOCKED\n(PWM 0)" as LOCKED
+    state "UNLOCKED\n(PWM 90)" as UNLOCKED
+    state "ALARM\n(Siren ON)" as ALARM
+
+    [*] --> LOCKED
+
+    LOCKED --> UNLOCKED : PIN_OK_DOOR_CLOSED
+    LOCKED --> LOCKED : PIN_OK_DOOR_OPEN
+    LOCKED --> LOCKED : PIN_WRONG
+    LOCKED --> ALARM : DOOR_FORCED
+
+    UNLOCKED --> LOCKED : TIMEOUT_DOOR_CLOSED
+    UNLOCKED --> UNLOCKED : TIMEOUT_DOOR_OPEN
+    
+    ALARM --> LOCKED : PIN_OK_RESET
+```
+
+Table: State Transition Table
+Current State | Event | Condition | Action | Next State
+-- | -- | -- | -- | --
+LOCKED | # (Submit) | Code Match AND Door Closed | Actuate Servo (Unlock) | UNLOCKED
+LOCKED | # (Submit) | Code Match AND Door Open | Notify: "Close door to lock" | LOCKED
+LOCKED | Door Opens | None | TRIGGER ALARM | ALARM
+UNLOCKED | Timer Expired | Door Closed | Actuate Servo (Lock) | LOCKED
+UNLOCKED | Timer Expired | Door Open | Wait (Retry Timer) | UNLOCKED
+ALARM | # (Submit) | Code Match | Silence Alarm | LOCKED
+
+
+
 # Target Build System
 
 I am planning to use BuildRoot to generate an appropriate image that targets the BeagleBone Black.
