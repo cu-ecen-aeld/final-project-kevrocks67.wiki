@@ -1,6 +1,6 @@
 # Overview
 
-This page provide's an overview of Kevin Diaz;s contribution to the AESD Final Project
+This page provide's an overview of Kevin Diaz's contribution to the AESD Final Project
 
 # Video Outline
 
