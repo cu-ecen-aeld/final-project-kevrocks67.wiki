@@ -4,7 +4,7 @@ This page provide's an overview of Kevin Diaz;s contribution to the AESD Final P
 
 # Video Outline
 
-See <TODO: insert link to video>
+[Demo Video](https://youtu.be/vzXQax9tMNM)
 
 The video demonstrates:
 
